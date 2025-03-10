@@ -174,6 +174,21 @@ _encodings = {
 }
 
 
+def _decode_argv(argv):
+    # With Python 3, the surrogateescape encoding error handler makes it
+    # possible to access the original argv bytes, which can be useful
+    # if their actual encoding does no match the filesystem encoding.
+    fs_encoding = sys.getfilesystemencoding()
+    return [_unicode_decode(x.encode(fs_encoding, "surrogateescape")) for x in argv]
+
+
+xdigit_regex = re.compile(r"^[0-9A-Fa-f]$")
+
+
+def _is_hex_digit(s):
+    return xdigit_regex.match(s) is not None
+
+
 def _unicode_encode(s, encoding=_encodings["content"], errors="backslashreplace"):
     import warnings
 
